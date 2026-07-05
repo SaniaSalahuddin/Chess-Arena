@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess game</title>
+      <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body>
+    <style>
+        #chessboard{
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width:400px;
+            height:400px;
+            transform: rotate(0deg);
+        }
+
+        .piece.white{
+            color:white;
+            filter:drop-shadow(0 0 2px rgba(0,0,0,1));
+        }
+        .piece.black{
+            color:black;
+            filter:drop-shadow(0 0 2px rgba(0,0,0,1));
+
+        }
+        .square{
+            display:flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .square.light{
+            background-color: #f0d965;
+        }
+        .square.dark{
+            background-color: #b58863;
+        }
+        .piece{
+            font-size:30px;
+            font-family: 'Times New Roman', Times, serif;
+            cursor:pointer;
+        }
+        .piece.draggable{
+            cursor:grab;
+        }
+        .dragging{
+            opacity: 0.5;
+        }
+ #chessboard.rotate {
+    transform: rotate(180deg);
+}
+
+#chessboard.rotate .piece {
+    transform: rotate(180deg);
+}
+#intro-screen{
+    overflow:hidden;
+}
+
+#intro-logo{
+    letter-spacing:4px;
+}
+
+#intro-line{
+    box-shadow:
+        0 0 10px white,
+        0 0 30px white;
+}
+
+#play-btn{
+    background:linear-gradient(90deg,#ff7b54,#ff4d4d);
+    color:white;
+    transition:.3s;
+}
+
+#play-btn:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 25px rgba(255,90,90,.6);
+}
+
+body{
+    margin:0;
+    overflow:hidden;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+#start-btn,
+#play-btn{
+    cursor:pointer;
+}
+
+input[type=radio]:checked+div{
+    border-color:#ff6b35;
+}
+#setup-screen {
+    z-index: 100 !important; /* Forces it to the top */
+    background: rgba(0, 0, 0, 0.8) !important; /* Makes the background visible to see if it's there */
+}
+
+@keyframes floating{
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(-20px);}
+    100%{transform:translateY(0px);}
+}
+
+
+.floating-piece{
+    animation:floating 6s ease-in-out infinite;
+}
+
+.floating-piece:nth-child(2){
+    animation-delay:1s;
+}
+
+.floating-piece:nth-child(3){
+    animation-delay:2s;
+}
+
+.floating-piece:nth-child(4){
+    animation-delay:3s;
+}
+
+
+    </style>
+    <div id="main" class="w-full h-screen bg-zinc-900">
+        <div
+id="intro-screen"
+class="fixed inset-0 bg-black flex flex-col items-center justify-center z-50">
+
+    <!-- Animated Line -->
+    <div
+        id="intro-line"
+        class="h-1 bg-white rounded-full"
+        style="width:0;">
+    </div>
+
+    <!-- Logo -->
+    <h1
+        id="intro-logo"
+        class="text-6xl font-bold text-white mt-8 opacity-0">
+
+        ♔ Chess Arena
+
+    </h1>
+
+    <!-- Subtitle -->
+    <p
+        id="intro-text"
+        class="text-gray-400 text-xl mt-4 opacity-0">
+
+      Challenge Players. Master Every Move.
+    </p>
+
+</div>
+<div
+id="landing-screen"
+class="hidden fixed inset-0 bg-gradient-to-br from-black via-zinc-900 to-slate-900 flex items-center justify-center overflow-hidden">
+
+    <!-- Floating Chess Pieces -->
+
+    <span class="floating-piece absolute text-white/10 text-8xl left-20 top-20">
+        ♔
+    </span>
+
+    <span class="floating-piece absolute text-white/10 text-7xl right-24 top-36">
+        ♕
+    </span>
+
+    <span class="floating-piece absolute text-white/10 text-8xl left-32 bottom-24">
+        ♘
+    </span>
+
+    <span class="floating-piece absolute text-white/10 text-7xl right-40 bottom-32">
+        ♜
+    </span>
+
+    <!-- Main Card -->
+
+   <div
+class="relative z-10 w-[600px] rounded-[35px] bg-white/10 backdrop-blur-2xl border border-white/10 p-12 text-center shadow-[0_0_60px_rgba(0,0,0,.5)]">
+
+    <div class="text-7xl mb-5">
+        ♔
+    </div>
+
+    <h1 class="text-6xl font-extrabold text-white tracking-wider">
+        CHESS ARENA
+    </h1>
+
+    <p class="text-gray-300 mt-5 leading-8 text-lg">
+
+     Where strategy meets competition.<br>
+Play live chess with players worldwide.
+    </p>
+
+    <div class="flex justify-center gap-4 mt-10">
+
+        <button
+        id="start-btn"
+        class="px-12 py-4 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold text-xl shadow-lg hover:scale-105 duration-300">
+
+            ▶ Start Playing
+
+        </button>
+
+    </div>
+
+</div>
+</div>
+
+<div
+id="setup-screen"
+class="hidden fixed inset-0 overflow-y-auto bg-gradient-to-br from-black via-zinc-900 to-slate-900">
+<div class="min-h-full flex items-center justify-center py-10 px-4">
+<div
+id="setup-card"
+class="w-[600px] max-w-full rounded-[30px] bg-white/10 backdrop-blur-2xl border border-white/10 p-10 shadow-2xl text-white">
+
+<h1 class="text-center text-5xl font-bold mb-2">
+♔ Player Setup
+</h1>
+
+<p class="text-center text-gray-400 mb-8">
+Customize your player before entering the arena.
+</p>
+
+<div class="mb-6">
+
+<label class="text-gray-300 mb-2 block">
+Player Name
+</label>
+
+<input
+id="player-name"
+type="text"
+placeholder="Enter your name"
+class="w-full bg-zinc-800 px-5 py-4 rounded-xl outline-none focus:ring-2 focus:ring-orange-500"/>
+
+</div>
+
+<h2 class="text-xl font-semibold mb-4">
+Choose Your Side
+</h2>
+
+<div class="grid grid-cols-3 gap-5">
+
+<label
+class="cursor-pointer rounded-2xl border border-zinc-700 bg-zinc-800 p-6 text-center hover:border-orange-500 transition">
+
+<input
+class="hidden"
+type="radio"
+name="color"
+value="white">
+
+<div class="text-6xl">
+♔
+</div>
+
+<div class="mt-3 font-bold">
+White
+</div>
+
+</label>
+
+<label
+class="cursor-pointer rounded-2xl border border-zinc-700 bg-zinc-800 p-6 text-center hover:border-orange-500 transition">
+
+<input
+class="hidden"
+type="radio"
+name="color"
+value="black">
+
+<div class="text-6xl">
+♚
+</div>
+
+<div class="mt-3 font-bold">
+Black
+</div>
+
+</label>
+
+<label
+class="cursor-pointer rounded-2xl border border-zinc-700 bg-zinc-800 p-6 text-center hover:border-orange-500 transition">
+
+<input
+class="hidden"
+type="radio"
+name="color"
+value="random"
+checked>
+
+<div class="text-6xl">
+🎲
+</div>
+
+<div class="mt-3 font-bold">
+Random
+</div>
+
+</label>
+
+</div>
+
+<button
+id="play-btn"
+class="mt-10 w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-xl font-bold hover:scale-105 duration-300">
+
+Find Opponent
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div
+id="search-screen"
+class="hidden fixed inset-0 bg-gradient-to-br from-black via-zinc-900 to-slate-900 flex items-center justify-center">
+
+<div
+class="w-[600px] rounded-[30px] bg-white/10 backdrop-blur-2xl border border-white/10 p-12 text-center text-white shadow-2xl">
+
+<div
+id="search-piece"
+class="text-8xl animate-bounce">
+
+♔
+
+</div>
+
+<h1 class="text-5xl font-bold mt-5">
+
+Searching for Opponent...
+
+</h1>
+
+<p class="text-gray-400 mt-5 leading-8">
+
+We're looking for the best opponent for you.
+
+Please wait a few seconds.
+
+</p>
+
+<div class="flex justify-center gap-4 mt-10">
+
+<div class="w-5 h-5 rounded-full bg-orange-500 animate-bounce"></div>
+
+<div class="w-5 h-5 rounded-full bg-red-500 animate-bounce delay-150"></div>
+
+<div class="w-5 h-5 rounded-full bg-yellow-500 animate-bounce delay-300"></div>
+
+</div>
+
+<div class="mt-12">
+
+<div class="w-full h-2 rounded-full bg-zinc-700 overflow-hidden">
+
+<div
+class="h-full bg-gradient-to-r from-orange-500 to-red-500 animate-pulse"
+style="width:65%;">
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+  <div id="loading-screen" class="w-full h-screen hidden flex items-center justify-center bg-zinc-900 font-bold text-4xl text-white">
+    <h1>Connecting</h1>
+    <div class="animate-spin rounded-full h-14 w-14 border-4 border-white border-t-transparent"></div>
+  </div>
+<div
+id="gameover-screen"
+class="hidden w-full h-screen flex flex-col items-center justify-center bg-zinc-900 text-white">
+
+    <h1 id="game-result" class="text-5xl font-bold"></h1>
+
+    <p class="text-xl mt-4">
+        New game will start when another player joins.
+    </p>
+
+</div>
+
+
+
+    <div id="waiting-screen" class="hidden w-full h-screen flex items-center justify-center bg-zinc-900 font-bold text-4xl text-white ">
+        <h1>Waiting for opponent...</h1>
+    </div>
+<div
+    id="countdown-screen"
+    class="hidden w-full h-screen flex items-center justify-center bg-zinc-900 text-white">
+
+    <h1 id="countdown" class="text-8xl font-bold">3</h1>
+
+</div>
+    
+<div id="game-screen"
+class="hidden w-full h-screen flex flex-col items-center justify-center bg-zinc-900">
+
+    <div
+    class="w-96 flex justify-between text-white mb-5">
+
+        <div>
+            <h2 class="text-xl font-bold">White</h2>
+            <p id="white-player">Waiting...</p>
+        </div>
+
+        <div class="text-center">
+            <h2 class="text-xl font-bold">
+                Turn
+            </h2>
+
+            <p id="turn-indicator">
+                White
+            </p>
+        </div>
+
+        <div class="text-right">
+            <h2 class="text-xl font-bold">Black</h2>
+            <p id="black-player">Waiting...</p>
+        </div>
+
+    </div>
+
+    <div id="chessboard"></div>
+
+</div>
+<!-- <div
+id="room-full-screen"
+class="hidden w-full h-screen flex flex-col items-center justify-center bg-zinc-900 text-white">
+
+    <h1 class="text-5xl font-bold mb-6">
+Searching for an opponent...    </h1>
+
+    <p class="text-xl text-gray-300">
+You will be matched automatically when another player join the game
+    </p>
+
+
+</div> -->
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>   
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" integrity="sha512-xRllwz2gdZciIB+AkEbeq+gVhX8VB8XsfqeFbUh+SzHlN96dEduwtTuVuc2u9EROlmW9+yhRlxjif66ORpsgVA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.js" integrity="sha512-8BHxHDLsOHx+flIrQ0DrZcea7MkHqRU5GbTHmbdzMRnAaoCIkZ97PqZcXJkKZckMMhqfoeaJE+DNUVuyoQsO3Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard.js/1.0.0/chessboard-1.0.0.min.js" integrity="sha512-+6Z7g5k8Q9X2J3Fq4G5y5z" crossorigin="anonymous" referrerpolicy="no-referrer"></script> -->
+
+<script src="/js/chessgame.js"></script>
+</body>
+</html>
